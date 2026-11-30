@@ -151,21 +151,36 @@ public class VentaServiceTest {
     }
 
     @Test
-    @DisplayName("realizarVenta: Si falla el guardado, no se descuenta stock (Rollback)")
-    void realizarVenta_FalloAlGuardar_NoDescuentaStock() {
-        List<Long> idsProductos = List.of(1L);
+    @DisplayName("realizarVenta: Si falla el segundo producto por stock, no descuenta stock del primero (fail-fast)")
+    void realizarVenta_SegundoProductoSinStock_NoDescuentaPrimero() {
+        producto2.setStock(0);
+        List<Long> idsProductos = List.of(1L, 2L);
 
         when(usuarioRepository.findById(1L)).thenReturn(Optional.of(cliente));
-        when(productoRepository.findAllById(any())).thenReturn(List.of(producto1));
-
-        when(ventaRepository.save(any(Venta.class)))
-                .thenThrow(new RuntimeException("Error de base de datos al guardar"));
+        when(productoRepository.findAllById(any())).thenReturn(List.of(producto1, producto2));
 
         assertThatThrownBy(() -> ventaService.realizarVenta(1L, idsProductos))
-                .isInstanceOf(RuntimeException.class)
-                .hasMessageContaining("Error de base de datos");
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("no tiene stock suficiente");
 
         assertThat(producto1.getStock()).isEqualTo(10);
+        verify(productoRepository, never()).save(any());
+        verify(ventaRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("realizarVenta: IDs repetidos descuentan la cantidad acumulada y calculan el total exacto")
+    void realizarVenta_ProductosRepetidos_DescuentaCantidadCorrecta() {
+        when(usuarioRepository.findById(1L)).thenReturn(Optional.of(cliente));
+        when(productoRepository.findAllById(any())).thenReturn(List.of(producto1));
+        when(ventaRepository.save(any(Venta.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        Venta resultado = ventaService.realizarVenta(1L, List.of(1L, 1L));
+
+        assertThat(resultado.getTotal()).isEqualByComparingTo(BigDecimal.valueOf(10000.00));
+        assertThat(producto1.getStock()).isEqualTo(8);
+        verify(productoRepository, times(1)).save(producto1);
+        verify(ventaRepository).save(any(Venta.class));
     }
 
 
