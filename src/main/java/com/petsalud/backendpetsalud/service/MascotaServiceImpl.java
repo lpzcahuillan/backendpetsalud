@@ -5,7 +5,10 @@ import com.petsalud.backendpetsalud.entity.Usuario;
 import com.petsalud.backendpetsalud.repository.MascotaRepository;
 import com.petsalud.backendpetsalud.repository.UsuarioRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -54,19 +57,22 @@ public class MascotaServiceImpl implements MascotaService {
             mascota.setFechaNacimiento(mascotaActualizada.getFechaNacimiento());
             mascota.setSexo(mascotaActualizada.getSexo());
             return mascotaRepository.save(mascota);
-        }).orElseThrow(() -> new IllegalArgumentException("Mascota no encontrada"));
+        }).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Mascota no encontrada"  ));
     }
 
     @Override
     public void eliminarMascota(Long id) {
         if (!mascotaRepository.existsById(id)) {
-            throw new IllegalArgumentException("Mascota no encontrada");
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Mascota no encontrada");
         }
         mascotaRepository.deleteById(id);
     }
 
     @Override
     public List<Mascota> listarMascotasPorPropietario(Long propietarioId) {
+        if (!usuarioRepository.existsById(propietarioId)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Propietario no encontrado");
+        }
         return mascotaRepository.findByPropietarioId(propietarioId);
     }
 

@@ -10,6 +10,7 @@ import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeParseException;
@@ -101,5 +102,16 @@ public class GlobalExceptionHandler {
         body.put("message", message);
         body.put("path", path);
         return ResponseEntity.status(status).body(body);
+    }
+
+    @ExceptionHandler(ResponseStatusException.class)
+    public ResponseEntity<Map<String, Object>> handleResponseStatusException(
+            ResponseStatusException ex, HttpServletRequest request) {
+        return buildErrorResponse(
+                HttpStatus.valueOf(ex.getStatusCode().value()), // Toma el status de la excepción
+                "Error en la Solicitud",
+                ex.getReason(), // El mensaje que le pasaste (ej: "Mascota no encontrada")
+                request.getRequestURI()
+        );
     }
 }
