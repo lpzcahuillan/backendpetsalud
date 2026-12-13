@@ -1,6 +1,6 @@
 # Clínica PetSalud - Backend Seguro con Spring Security y JWT
 
-Aplicación backend desarrollada con **Spring Boot 3.3.6** y **Spring Security 6** para **Clínica PetSalud** (Actividad Sumativa Semana 3 — *Desarrollo Backend II - PBY2202*, Duoc UC).
+Aplicación backend desarrollada con **Spring Boot 3.3.6** y **Spring Security 6** para **Clínica PetSalud**.
 
 ## Características de Seguridad Implementadas
 
