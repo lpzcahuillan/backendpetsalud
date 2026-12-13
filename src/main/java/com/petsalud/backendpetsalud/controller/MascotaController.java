@@ -1,8 +1,14 @@
 package com.petsalud.backendpetsalud.controller;
 
+import com.petsalud.backendpetsalud.config.ApiSecuredResponses;
 import com.petsalud.backendpetsalud.entity.Mascota;
 import com.petsalud.backendpetsalud.hateoas.MascotaModelAssembler;
 import com.petsalud.backendpetsalud.service.MascotaService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.hateoas.CollectionModel;
 import org.springframework.hateoas.EntityModel;
@@ -17,6 +23,8 @@ import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
 
 @RestController
 @RequestMapping("/api/mascotas")
+@Tag(name = "Mascotas", description = "Gestión de mascotas registradas")
+@ApiSecuredResponses
 public class MascotaController {
 
     @Autowired
@@ -36,6 +44,9 @@ public class MascotaController {
     }
 
     @PostMapping("/propietario/{propietarioId}")
+    @Operation(summary = "Registrar mascota asociada a un propietario por ID")
+    @ApiResponse(responseCode = "200", description = "Mascota registrada")
+    @ApiResponse(responseCode = "404", description = "Propietario no existe", content = @Content)
     @PreAuthorize("hasAnyRole('EMPLEADO', 'VETERINARIO', 'GERENTE', 'ADMIN') or (hasRole('CLIENTE') and @seguridadUsuario.esPropioUsuario(authentication, #propietarioId))")
     public ResponseEntity<EntityModel<Mascota>> registrarMascota(
             @PathVariable Long propietarioId,
@@ -45,6 +56,9 @@ public class MascotaController {
     }
 
     @GetMapping("/{id}")
+    @Operation(summary = "Obtener mascota por ID")
+    @ApiResponse(responseCode = "200", description = "Mascota encontrada")
+    @ApiResponse(responseCode = "404", description = "Mascota no encontrada", content = @Content)
     @PreAuthorize("hasAnyRole('EMPLEADO', 'VETERINARIO', 'GERENTE', 'ADMIN') or (hasRole('CLIENTE') and @seguridadUsuario.esPropietarioDeMascota(authentication, #id))")
     public ResponseEntity<EntityModel<Mascota>> obtenerMascotaPorId(@PathVariable Long id) {
         return mascotaService.obtenerMascotaPorId(id)
@@ -54,6 +68,9 @@ public class MascotaController {
     }
 
     @PutMapping("/{id}")
+    @Operation(summary = "Editar información de la mascota por ID")
+    @ApiResponse(responseCode = "200", description = "Datos de mascota actualizados")
+    @ApiResponse(responseCode = "404", description = "Mascota no encontrada", content = @Content)
     @PreAuthorize("hasAnyRole('EMPLEADO', 'VETERINARIO', 'GERENTE', 'ADMIN') or (hasRole('CLIENTE') and @seguridadUsuario.esPropietarioDeMascota(authentication, #id))")
     public ResponseEntity<EntityModel<Mascota>> actualizarMascota(
             @PathVariable Long id,
@@ -63,6 +80,9 @@ public class MascotaController {
     }
 
     @DeleteMapping("/{id}")
+    @Operation(summary = "Eliminar mascota por ID")
+    @ApiResponse(responseCode = "204", description = "Mascota borrada")
+    @ApiResponse(responseCode = "404", description = "Mascota no encontrada", content = @Content)
     @PreAuthorize("hasAnyRole('GERENTE', 'ADMIN')")
     public ResponseEntity<Void> eliminarMascota(@PathVariable Long id) {
         mascotaService.eliminarMascota(id);
@@ -70,6 +90,9 @@ public class MascotaController {
     }
 
     @GetMapping("/propietario/{propietarioId}")
+    @Operation(summary = "Obtener listado de mascotas a partir del ID de propietario")
+    @ApiResponse(responseCode = "200", description = "Lista de mascotas encontrada")
+    @ApiResponse(responseCode = "404", description = "Propietario no encontrado", content = @Content)
     @PreAuthorize("hasAnyRole('EMPLEADO', 'VETERINARIO', 'GERENTE', 'ADMIN') or (hasRole('CLIENTE') and @seguridadUsuario.esPropioUsuario(authentication, #propietarioId))")
     public ResponseEntity<CollectionModel<EntityModel<Mascota>>> listarMascotasPorPropietario(
             @PathVariable Long propietarioId) {

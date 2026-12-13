@@ -8,6 +8,7 @@ import com.petsalud.backendpetsalud.security.JwtUtil;
 import com.petsalud.backendpetsalud.security.SecurityAuditService;
 import com.petsalud.backendpetsalud.security.UsuarioDetails;
 import com.petsalud.backendpetsalud.service.UsuarioService;
+import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -43,6 +44,7 @@ public class AuthController {
     @Autowired
     private SecurityAuditService securityAuditService;
 
+    @SecurityRequirements
     @PostMapping({"/api/auth/login", "/api/login"})
     public ResponseEntity<?> iniciarSesion(@RequestBody LoginRequest loginRequest, HttpServletRequest request) {
         if (loginRequest.getEmail() == null || loginRequest.getPassword() == null) {
@@ -97,6 +99,7 @@ public class AuthController {
      * Endpoint de autorregistro publico exclusivo para clientes (asigna Rol.CLIENTE forzosamente
      * previniendo ataques de escalacion de privilegios / Mass Assignment).
      */
+    @SecurityRequirements
     @PostMapping("/api/auth/registro")
     public ResponseEntity<Usuario> registrarCliente(@RequestBody Usuario usuario, HttpServletRequest request) {
         usuario.setRol(Rol.CLIENTE);

@@ -1,7 +1,14 @@
 package com.petsalud.backendpetsalud.controller;
 
+import com.petsalud.backendpetsalud.config.ApiSecuredResponses;
 import com.petsalud.backendpetsalud.entity.Usuario;
 import com.petsalud.backendpetsalud.service.UsuarioService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.security.SecurityRequirements;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -11,18 +18,26 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/usuarios")
+@Tag(name = "Usuarios", description = "Gestión de usuarios registrados")
+@ApiSecuredResponses
 public class UsuarioController {
 
     @Autowired
     private UsuarioService usuarioService;
 
     @PostMapping("/registro")
+    @SecurityRequirements
+    @Operation(summary = "Registro de usuario")
+    @ApiResponse(responseCode = "200", description = "Registro de usuario exitoso")
     public ResponseEntity<Usuario> registrarUsuario(@RequestBody Usuario usuario) {
         Usuario nuevoUsuario = usuarioService.registrarUsuario(usuario);
         return ResponseEntity.ok(nuevoUsuario);
     }
 
     @GetMapping("/{id}")
+    @Operation(summary = "Obtener un usuario por su ID")
+    @ApiResponse(responseCode = "200", description = "Usuario encontrado")
+    @ApiResponse(responseCode = "404", description = "Usuario no existe", content = @Content)
     @PreAuthorize("hasAnyRole('EMPLEADO', 'VETERINARIO', 'GERENTE', 'ADMIN') or @seguridadUsuario.esPropioUsuario(authentication, #id)")
     public ResponseEntity<Usuario> obtenerUsuarioPorId(@PathVariable Long id) {
         return usuarioService.obtenerUsuarioPorId(id)
@@ -31,6 +46,9 @@ public class UsuarioController {
     }
 
     @PutMapping("/{id}")
+    @Operation(summary = "Actualizar un usuario por su ID")
+    @ApiResponse(responseCode = "200", description = "Usuario actualizado")
+    @ApiResponse(responseCode = "404", description = "Usuario no existe", content = @Content)
     @PreAuthorize("hasAnyRole('GERENTE', 'ADMIN') or @seguridadUsuario.esPropioUsuario(authentication, #id)")
     public ResponseEntity<Usuario> actualizarUsuario(@PathVariable Long id, @RequestBody Usuario usuario) {
         Usuario usuarioActualizado = usuarioService.actualizarUsuario(id, usuario);
@@ -38,6 +56,9 @@ public class UsuarioController {
     }
 
     @DeleteMapping("/{id}")
+    @Operation(summary = "Eliminar un usuario por su ID")
+    @ApiResponse(responseCode = "204", description = "Usuario eliminado")
+    @ApiResponse(responseCode = "404", description = "Usuario no existe", content = @Content)
     @PreAuthorize("hasAnyRole('GERENTE', 'ADMIN')")
     public ResponseEntity<Void> eliminarUsuario(@PathVariable Long id) {
         usuarioService.eliminarUsuario(id);
@@ -45,6 +66,8 @@ public class UsuarioController {
     }
 
     @GetMapping
+    @Operation(summary = "Obtener el listado de todos los usuarios registrados")
+    @ApiResponse(responseCode = "200", description = "Lista de usuarios confirmada")
     @PreAuthorize("hasAnyRole('GERENTE', 'ADMIN')")
     public ResponseEntity<List<Usuario>> listarUsuarios() {
         List<Usuario> usuarios = usuarioService.listarUsuarios();

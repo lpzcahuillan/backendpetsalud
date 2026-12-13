@@ -1,8 +1,13 @@
 package com.petsalud.backendpetsalud.controller;
 
+import com.petsalud.backendpetsalud.config.ApiSecuredResponses;
 import com.petsalud.backendpetsalud.entity.Producto;
 import com.petsalud.backendpetsalud.hateoas.ProductoModelAssembler;
 import com.petsalud.backendpetsalud.service.ProductoService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.hateoas.CollectionModel;
 import org.springframework.hateoas.EntityModel;
@@ -17,6 +22,8 @@ import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
 
 @RestController
 @RequestMapping("/api/productos")
+@Tag(name = "Productos", description = "Gestión de productos")
+@ApiSecuredResponses
 public class ProductoController {
 
     @Autowired
@@ -26,6 +33,8 @@ public class ProductoController {
     private ProductoModelAssembler productoModelAssembler;
 
     @PostMapping
+    @Operation(summary = "Registrar un producto")
+    @ApiResponse(responseCode = "200", description = "Producto registrada")
     @PreAuthorize("hasAnyRole('GERENTE', 'ADMIN')")
     public ResponseEntity<EntityModel<Producto>> agregarProducto(@RequestBody Producto producto) {
         Producto nuevoProducto = productoService.agregarProducto(producto);
@@ -33,6 +42,9 @@ public class ProductoController {
     }
 
     @GetMapping("/{id}")
+    @Operation(summary = "Obtiene el producto buscado por su ID")
+    @ApiResponse(responseCode = "200", description = "Producto encontrado")
+    @ApiResponse(responseCode = "404", description = "Producto no existe", content = @Content)
     @PreAuthorize("hasAnyRole('CLIENTE', 'EMPLEADO', 'VETERINARIO', 'GERENTE', 'ADMIN')")
     public ResponseEntity<EntityModel<Producto>> obtenerProductoPorId(@PathVariable Long id) {
         return productoService.obtenerProductoPorId(id)
@@ -42,6 +54,9 @@ public class ProductoController {
     }
 
     @PutMapping("/{id}")
+    @Operation(summary = "Actualia el producto con su ID de registro")
+    @ApiResponse(responseCode = "200", description = "Producto actualizado")
+    @ApiResponse(responseCode = "404", description = "Producto no existe", content = @Content)
     @PreAuthorize("hasAnyRole('EMPLEADO', 'GERENTE', 'ADMIN')")
     public ResponseEntity<EntityModel<Producto>> actualizarProducto(
             @PathVariable Long id,
@@ -51,6 +66,9 @@ public class ProductoController {
     }
 
     @DeleteMapping("/{id}")
+    @Operation(summary = "Borra el producto buscando por su ID")
+    @ApiResponse(responseCode = "204", description = "Producto borrado")
+    @ApiResponse(responseCode = "404", description = "Producto no existe", content = @Content)
     @PreAuthorize("hasAnyRole('GERENTE', 'ADMIN')")
     public ResponseEntity<Void> eliminarProducto(@PathVariable Long id) {
         productoService.eliminarProducto(id);
@@ -58,6 +76,8 @@ public class ProductoController {
     }
 
     @GetMapping
+    @Operation(summary = "Lista todos los productos registrados")
+    @ApiResponse(responseCode = "200", description = "Lista de productos encontrados")
     @PreAuthorize("hasAnyRole('CLIENTE', 'EMPLEADO', 'VETERINARIO', 'GERENTE', 'ADMIN')")
     public ResponseEntity<CollectionModel<EntityModel<Producto>>> listarProductos() {
         List<Producto> productos = productoService.listarProductos();
@@ -68,6 +88,9 @@ public class ProductoController {
     }
 
     @GetMapping("/categoria")
+    @Operation(summary = "Obtiene los productos por la categoría a la que pertenecen - CATEGORIAS AUN NO DEFINIDAS")
+    @ApiResponse(responseCode = "200", description = "Lista de productos para categoría escogida")
+    @ApiResponse(responseCode = "404", description = "Mascota no existe", content = @Content)
     @PreAuthorize("hasAnyRole('CLIENTE', 'EMPLEADO', 'VETERINARIO', 'GERENTE', 'ADMIN')")
     public ResponseEntity<CollectionModel<EntityModel<Producto>>> listarProductosPorCategoria(
             @RequestParam String categoria) {
@@ -79,6 +102,8 @@ public class ProductoController {
     }
 
     @GetMapping("/stock-bajo")
+    @Operation(summary = "Obtiene los productos con un stock menos al pasado como parametro")
+    @ApiResponse(responseCode = "200", description = "Lista de productos encontrado")
     @PreAuthorize("hasAnyRole('EMPLEADO', 'GERENTE', 'ADMIN')")
     public ResponseEntity<CollectionModel<EntityModel<Producto>>> listarProductosConStockBajo(
             @RequestParam Integer cantidad) {
