@@ -27,8 +27,10 @@ public class Notificacion {
 
     private String tipo; // Ejemplos: "Promoción", "Recordatorio", "Evento"
 
+    @Schema(accessMode = Schema.AccessMode.READ_ONLY)
     private LocalDateTime fecha;
 
+    @Schema(accessMode = Schema.AccessMode.READ_ONLY)
     private Boolean leida;
 
     // Relaciones

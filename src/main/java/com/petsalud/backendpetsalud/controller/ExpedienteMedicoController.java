@@ -6,6 +6,7 @@ import com.petsalud.backendpetsalud.hateoas.ExpedienteMedicoModelAssembler;
 import com.petsalud.backendpetsalud.service.ExpedienteMedicoService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,6 +34,8 @@ public class ExpedienteMedicoController {
     private ExpedienteMedicoModelAssembler expedienteMedicoModelAssembler;
 
     @GetMapping
+    @Operation(summary = "Listar todos los expedientes médicos registrados")
+    @ApiResponse(responseCode = "200", description = "Listado completo de expedientes médicos")
     @PreAuthorize("hasAnyRole('VETERINARIO', 'GERENTE', 'ADMIN')")
     public ResponseEntity<CollectionModel<EntityModel<ExpedienteMedico>>> listarTodosLosRegistros() {
         List<ExpedienteMedico> registros = expedienteMedicoService.listarTodosLosRegistros();
@@ -43,9 +46,16 @@ public class ExpedienteMedicoController {
     }
 
     @PostMapping
-    @Operation(summary = "Registra la consulta en el expediente médico con el ID de la mascota, veterinario y el texto de registro")
+    @Operation(summary = "Registrar una consulta en el expediente médico con ID de mascota, veterinario y detalle clínico")
+    @io.swagger.v3.oas.annotations.parameters.RequestBody(
+            required = true,
+            content = @Content(
+                    mediaType = "application/json",
+                    examples = @ExampleObject(value = "{\"descripcion\":\"Control general\",\"diagnostico\":\"Paciente sano\",\"tratamiento\":\"Vacuna antirrábica anual\"}")
+            )
+    )
     @ApiResponse(responseCode = "200", description = "Registro completado")
-    @ApiResponse(responseCode = "404", description = "Mascota o veterinario no existe", content = @Content)
+    @ApiResponse(responseCode = "400", description = "Datos incompletos, mascota/veterinario no encontrado o usuario sin rol VETERINARIO", content = @Content)
     @PreAuthorize("hasAnyRole('VETERINARIO', 'GERENTE', 'ADMIN')")
     public ResponseEntity<EntityModel<ExpedienteMedico>> agregarRegistro(
             @RequestParam Long mascotaId,
@@ -68,9 +78,8 @@ public class ExpedienteMedicoController {
     }
 
     @GetMapping("/mascota/{mascotaId}")
-    @Operation(summary = "Obtiene los expedientes de una mascota por el ID de la mascota")
-    @ApiResponse(responseCode = "200", description = "Lista de expedientes médicos encontrado")
-    @ApiResponse(responseCode = "404", description = "Mascota no existe", content = @Content)
+    @Operation(summary = "Obtener los expedientes médicos de una mascota por su ID")
+    @ApiResponse(responseCode = "200", description = "Listado de expedientes médicos de la mascota")
     @PreAuthorize("hasAnyRole('VETERINARIO', 'GERENTE', 'ADMIN') or (hasRole('CLIENTE') and @seguridadUsuario.esPropietarioDeMascota(authentication, #mascotaId))")
     public ResponseEntity<CollectionModel<EntityModel<ExpedienteMedico>>> listarRegistrosPorMascota(
             @PathVariable Long mascotaId) {
@@ -82,9 +91,9 @@ public class ExpedienteMedicoController {
     }
 
     @DeleteMapping("/{id}")
-    @Operation(summary = "Eliminar un expediente por su ID")
+    @Operation(summary = "Eliminar un expediente médico por su ID")
     @ApiResponse(responseCode = "204", description = "Expediente eliminado")
-    @ApiResponse(responseCode = "404", description = "Expediente no existe", content = @Content)
+    @ApiResponse(responseCode = "400", description = "Expediente médico no encontrado", content = @Content)
     @PreAuthorize("hasAnyRole('GERENTE', 'ADMIN')")
     public ResponseEntity<Void> eliminarRegistro(@PathVariable Long id) {
         expedienteMedicoService.eliminarRegistro(id);

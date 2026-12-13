@@ -23,6 +23,7 @@ public class ExpedienteMedico {
     @Schema(accessMode = Schema.AccessMode.READ_ONLY)
     private Long id;
 
+    @Schema(accessMode = Schema.AccessMode.READ_ONLY)
     private LocalDateTime fecha;
 
     private String descripcion;

@@ -6,8 +6,9 @@ import com.petsalud.backendpetsalud.hateoas.RecompensaModelAssembler;
 import com.petsalud.backendpetsalud.service.RecompensaService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.hateoas.CollectionModel;
 import org.springframework.hateoas.EntityModel;
@@ -22,6 +23,7 @@ import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
 
 @RestController
 @RequestMapping("/api/recompensas")
+@Tag(name = "Recompensas", description = "Gestión de puntos de recompensa")
 @ApiSecuredResponses
 public class RecompensaController {
 
@@ -32,6 +34,8 @@ public class RecompensaController {
     private RecompensaModelAssembler recompensaModelAssembler;
 
     @GetMapping
+    @Operation(summary = "Listar todas las recompensas registradas")
+    @ApiResponse(responseCode = "200", description = "Listado completo de recompensas")
     @PreAuthorize("hasAnyRole('EMPLEADO', 'GERENTE', 'ADMIN')")
     public ResponseEntity<CollectionModel<EntityModel<Recompensa>>> listarTodasLasRecompensas() {
         List<Recompensa> recompensas = recompensaService.listarTodasLasRecompensas();
@@ -42,9 +46,16 @@ public class RecompensaController {
     }
 
     @PostMapping("/usuario/{usuarioId}")
-    @Operation(summary = "Registra los puntos de recompensa de un usuario con el ID del usuario y cantidad de recompensa")
+    @Operation(summary = "Registrar puntos de recompensa para un usuario por su ID")
+    @io.swagger.v3.oas.annotations.parameters.RequestBody(
+            required = true,
+            content = @Content(
+                    mediaType = "application/json",
+                    examples = @ExampleObject(value = "{\"puntos\":150,\"descripcion\":\"Bonificación por compra en tienda\"}")
+            )
+    )
     @ApiResponse(responseCode = "200", description = "Recompensa sumada al usuario")
-    @ApiResponse(responseCode = "404", description = "Usuario no existe", content = @Content)
+    @ApiResponse(responseCode = "400", description = "Usuario no encontrado", content = @Content)
     @PreAuthorize("hasAnyRole('EMPLEADO', 'GERENTE', 'ADMIN')")
     public ResponseEntity<EntityModel<Recompensa>> agregarRecompensa(
             @PathVariable Long usuarioId,
@@ -66,9 +77,8 @@ public class RecompensaController {
     }
 
     @GetMapping("/usuario/{usuarioId}")
-    @Operation(summary = "Obtiene todas las recompensa obtenidad por el usuario a traves de su ID")
-    @ApiResponse(responseCode = "200", description = "Lista de recompensa para el usuario encontradas")
-    @ApiResponse(responseCode = "404", description = "Usuario no existe", content = @Content)
+    @Operation(summary = "Obtener todas las recompensas obtenidas por un usuario según su ID")
+    @ApiResponse(responseCode = "200", description = "Listado de recompensas del usuario")
     @PreAuthorize("hasAnyRole('EMPLEADO', 'GERENTE', 'ADMIN') or (hasRole('CLIENTE') and @seguridadUsuario.esPropioUsuario(authentication, #usuarioId))")
     public ResponseEntity<CollectionModel<EntityModel<Recompensa>>> listarRecompensasPorUsuario(
             @PathVariable Long usuarioId) {
@@ -80,9 +90,8 @@ public class RecompensaController {
     }
 
     @DeleteMapping("/{id}")
-    @Operation(summary = "Elimina la recompensa por su ID")
-    @ApiResponse(responseCode = "204", description = "Venta eliminada")
-    @ApiResponse(responseCode = "404", description = "Recompensa no existe", content = @Content)
+    @Operation(summary = "Eliminar una recompensa por su ID")
+    @ApiResponse(responseCode = "204", description = "Recompensa eliminada")
     @PreAuthorize("hasAnyRole('GERENTE', 'ADMIN')")
     public ResponseEntity<Void> eliminarRecompensa(@PathVariable Long id) {
         recompensaService.eliminarRecompensa(id);

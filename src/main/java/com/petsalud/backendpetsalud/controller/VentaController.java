@@ -7,7 +7,6 @@ import com.petsalud.backendpetsalud.service.VentaService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.hateoas.CollectionModel;
@@ -34,9 +33,9 @@ public class VentaController {
     private VentaModelAssembler ventaModelAssembler;
 
     @PostMapping
-    @Operation(summary = "Registrar una venta con el ID del cliente y una lista de productos")
+    @Operation(summary = "Registrar una venta con el ID del cliente y una lista de IDs de productos")
     @ApiResponse(responseCode = "200", description = "Venta registrada")
-    @ApiResponse(responseCode = "404", description = "Usuario no existe", content = @Content)
+    @ApiResponse(responseCode = "400", description = "Usuario o productos no encontrados, lista vacía o stock insuficiente", content = @Content)
     @PreAuthorize("hasAnyRole('EMPLEADO', 'GERENTE', 'ADMIN') or (hasRole('CLIENTE') and @seguridadUsuario.esPropioUsuario(authentication, #usuarioId))")
     public ResponseEntity<EntityModel<Venta>> realizarVenta(
             @RequestParam Long usuarioId,
@@ -59,8 +58,7 @@ public class VentaController {
 
     @GetMapping("/usuario/{usuarioId}")
     @Operation(summary = "Obtener las compras que realizó un usuario por su ID")
-    @ApiResponse(responseCode = "200", description = "Lista de compras encontrada")
-    @ApiResponse(responseCode = "404", description = "Usuario no existe", content = @Content)
+    @ApiResponse(responseCode = "200", description = "Listado de compras del usuario")
     @PreAuthorize("hasAnyRole('EMPLEADO', 'GERENTE', 'ADMIN') or (hasRole('CLIENTE') and @seguridadUsuario.esPropioUsuario(authentication, #usuarioId))")
     public ResponseEntity<CollectionModel<EntityModel<Venta>>> listarVentasPorUsuario(@PathVariable Long usuarioId) {
         List<Venta> ventas = ventaService.listarVentasPorUsuario(usuarioId);

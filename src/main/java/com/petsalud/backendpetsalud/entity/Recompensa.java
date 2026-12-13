@@ -27,6 +27,7 @@ public class Recompensa {
 
     private String descripcion;
 
+    @Schema(accessMode = Schema.AccessMode.READ_ONLY)
     private LocalDateTime fecha;
 
     // Relaciones

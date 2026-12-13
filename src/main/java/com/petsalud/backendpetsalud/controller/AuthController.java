@@ -8,7 +8,12 @@ import com.petsalud.backendpetsalud.security.JwtUtil;
 import com.petsalud.backendpetsalud.security.SecurityAuditService;
 import com.petsalud.backendpetsalud.security.UsuarioDetails;
 import com.petsalud.backendpetsalud.service.UsuarioService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.security.SecurityRequirements;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -30,6 +35,7 @@ import java.util.Map;
  * Soporta tanto /api/auth/login como /api/login para compatibilidad completa.
  */
 @RestController
+@Tag(name = "Autenticación", description = "Inicio de sesión JWT y registro público de clientes")
 public class AuthController {
 
     @Autowired
@@ -45,6 +51,15 @@ public class AuthController {
     private SecurityAuditService securityAuditService;
 
     @SecurityRequirements
+    @Operation(summary = "Iniciar sesión y obtener token JWT")
+    @ApiResponse(
+            responseCode = "200",
+            description = "Autenticación exitosa",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = AuthResponse.class))
+    )
+    @ApiResponse(responseCode = "400", description = "Faltan email o contraseña en la solicitud", content = @Content)
+    @ApiResponse(responseCode = "401", description = "Credenciales de acceso incorrectas", content = @Content)
+    @ApiResponse(responseCode = "429", description = "Cuenta bloqueada temporalmente por múltiples intentos fallidos", content = @Content)
     @PostMapping({"/api/auth/login", "/api/login"})
     public ResponseEntity<?> iniciarSesion(@RequestBody LoginRequest loginRequest, HttpServletRequest request) {
         if (loginRequest.getEmail() == null || loginRequest.getPassword() == null) {
@@ -100,6 +115,9 @@ public class AuthController {
      * previniendo ataques de escalacion de privilegios / Mass Assignment).
      */
     @SecurityRequirements
+    @Operation(summary = "Registrar un nuevo cliente de forma pública (asigna rol CLIENTE)")
+    @ApiResponse(responseCode = "201", description = "Cliente registrado exitosamente")
+    @ApiResponse(responseCode = "400", description = "Datos inválidos o email ya registrado", content = @Content)
     @PostMapping("/api/auth/registro")
     public ResponseEntity<Usuario> registrarCliente(@RequestBody Usuario usuario, HttpServletRequest request) {
         usuario.setRol(Rol.CLIENTE);

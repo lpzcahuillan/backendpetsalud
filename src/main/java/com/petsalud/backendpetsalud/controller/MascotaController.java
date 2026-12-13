@@ -6,8 +6,8 @@ import com.petsalud.backendpetsalud.hateoas.MascotaModelAssembler;
 import com.petsalud.backendpetsalud.service.MascotaService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.hateoas.CollectionModel;
@@ -34,6 +34,8 @@ public class MascotaController {
     private MascotaModelAssembler mascotaModelAssembler;
 
     @GetMapping
+    @Operation(summary = "Listar todas las mascotas registradas")
+    @ApiResponse(responseCode = "200", description = "Listado completo de mascotas")
     @PreAuthorize("hasAnyRole('EMPLEADO', 'VETERINARIO', 'GERENTE', 'ADMIN')")
     public ResponseEntity<CollectionModel<EntityModel<Mascota>>> listarTodasLasMascotas() {
         List<Mascota> mascotas = mascotaService.listarTodasLasMascotas();
@@ -45,8 +47,15 @@ public class MascotaController {
 
     @PostMapping("/propietario/{propietarioId}")
     @Operation(summary = "Registrar mascota asociada a un propietario por ID")
+    @io.swagger.v3.oas.annotations.parameters.RequestBody(
+            required = true,
+            content = @Content(
+                    mediaType = "application/json",
+                    examples = @ExampleObject(value = "{\"nombre\":\"Copito\",\"especie\":\"Canino\",\"raza\":\"Poodle\",\"fechaNacimiento\":\"2022-05-14\",\"sexo\":\"Macho\"}")
+            )
+    )
     @ApiResponse(responseCode = "200", description = "Mascota registrada")
-    @ApiResponse(responseCode = "404", description = "Propietario no existe", content = @Content)
+    @ApiResponse(responseCode = "400", description = "Datos de mascota inválidos o propietario no encontrado", content = @Content)
     @PreAuthorize("hasAnyRole('EMPLEADO', 'VETERINARIO', 'GERENTE', 'ADMIN') or (hasRole('CLIENTE') and @seguridadUsuario.esPropioUsuario(authentication, #propietarioId))")
     public ResponseEntity<EntityModel<Mascota>> registrarMascota(
             @PathVariable Long propietarioId,
@@ -69,7 +78,15 @@ public class MascotaController {
 
     @PutMapping("/{id}")
     @Operation(summary = "Editar información de la mascota por ID")
+    @io.swagger.v3.oas.annotations.parameters.RequestBody(
+            required = true,
+            content = @Content(
+                    mediaType = "application/json",
+                    examples = @ExampleObject(value = "{\"nombre\":\"Copito\",\"especie\":\"Canino\",\"raza\":\"Poodle Toy\",\"fechaNacimiento\":\"2022-05-14\",\"sexo\":\"Macho\"}")
+            )
+    )
     @ApiResponse(responseCode = "200", description = "Datos de mascota actualizados")
+    @ApiResponse(responseCode = "400", description = "Datos de mascota inválidos", content = @Content)
     @ApiResponse(responseCode = "404", description = "Mascota no encontrada", content = @Content)
     @PreAuthorize("hasAnyRole('EMPLEADO', 'VETERINARIO', 'GERENTE', 'ADMIN') or (hasRole('CLIENTE') and @seguridadUsuario.esPropietarioDeMascota(authentication, #id))")
     public ResponseEntity<EntityModel<Mascota>> actualizarMascota(

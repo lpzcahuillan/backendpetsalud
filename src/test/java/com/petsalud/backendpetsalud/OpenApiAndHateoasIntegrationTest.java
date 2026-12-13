@@ -148,12 +148,20 @@ class OpenApiAndHateoasIntegrationTest {
                 .andExpect(jsonPath("$.components.securitySchemes.bearerAuth.scheme").value("bearer"))
                 .andExpect(jsonPath("$.components.securitySchemes.bearerAuth.bearerFormat").value("JWT"))
                 .andExpect(jsonPath("$.paths['/api/citas']").exists())
+                .andExpect(jsonPath("$.paths['/api/citas'].get.responses['200']").exists())
                 .andExpect(jsonPath("$.paths['/api/citas/{id}']").exists())
                 .andExpect(jsonPath("$.paths['/api/expedientes']").exists())
+                .andExpect(jsonPath("$.paths['/api/expedientes'].get.responses['200']").exists())
                 .andExpect(jsonPath("$.paths['/api/mascotas']").exists())
+                .andExpect(jsonPath("$.paths['/api/mascotas'].get.responses['200']").exists())
                 .andExpect(jsonPath("$.paths['/api/productos']").exists())
                 .andExpect(jsonPath("$.paths['/api/ventas']").exists())
-                .andExpect(jsonPath("$.paths['/api/recompensas']").exists());
+                .andExpect(jsonPath("$.paths['/api/recompensas']").exists())
+                .andExpect(jsonPath("$.paths['/api/recompensas'].get.responses['200']").exists())
+                .andExpect(jsonPath("$.paths['/api/auth/registro'].post.responses['201']").exists())
+                .andExpect(jsonPath("$.paths['/api/usuarios/registro'].post.responses['401']").doesNotExist())
+                .andExpect(jsonPath("$.paths['/api/usuarios/registro'].post.responses['403']").doesNotExist())
+                .andExpect(jsonPath("$.components.schemas.AuthResponse").exists());
     }
 
     @Test
