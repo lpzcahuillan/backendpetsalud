@@ -11,5 +11,6 @@ import java.util.Optional;
 public interface ProductoRepository extends JpaRepository<Producto, Long> {
     Optional<Producto> findByNombre(String nombre);
     List<Producto> findByCategoria(String categoria);
+    List<Producto> findBySucursalIgnoreCase(String sucursal);
     List<Producto> findByStockLessThan(Integer cantidad);
 }

@@ -313,7 +313,7 @@ class SecurityIntegrationTests {
         mockMvc.perform(get("/api/usuarios")
                         .header("Authorization", "Bearer " + tokenGerente))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(5));
+                .andExpect(jsonPath("$._embedded.usuarioList.length()").value(5));
 
         // Listar todas las ventas consolidadas
         mockMvc.perform(get("/api/ventas")

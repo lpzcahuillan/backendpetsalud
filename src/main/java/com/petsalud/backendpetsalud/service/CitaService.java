@@ -15,4 +15,5 @@ public interface CitaService {
     List<Cita> listarCitasPorVeterinario(Long veterinarioId);
     List<Cita> listarCitasEntreFechas(LocalDateTime inicio, LocalDateTime fin);
     List<Cita> listarTodasLasCitas();
+    boolean verificarDisponibilidadVeterinario(Long veterinarioId, LocalDateTime fechaHora);
 }

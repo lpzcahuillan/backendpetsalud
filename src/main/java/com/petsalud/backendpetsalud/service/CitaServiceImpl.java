@@ -9,8 +9,10 @@ import com.petsalud.backendpetsalud.repository.MascotaRepository;
 import com.petsalud.backendpetsalud.repository.UsuarioRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -22,6 +24,8 @@ public class CitaServiceImpl implements CitaService {
     public static final String ESTADO_COMPLETADA = "Completada";
     public static final String ESTADO_CANCELADA = "Cancelada";
 
+    private static final DateTimeFormatter FORMATO_FECHA = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+
     private static final Set<String> ESTADOS_VALIDOS = Set.of(
             ESTADO_AGENDADA,
             ESTADO_COMPLETADA,
@@ -31,18 +35,25 @@ public class CitaServiceImpl implements CitaService {
     private final CitaRepository citaRepository;
     private final MascotaRepository mascotaRepository;
     private final UsuarioRepository usuarioRepository;
+    private final NotificacionService notificacionService;
+    private final RecompensaService recompensaService;
 
     @Autowired
     public CitaServiceImpl(
             CitaRepository citaRepository,
             MascotaRepository mascotaRepository,
-            UsuarioRepository usuarioRepository) {
+            UsuarioRepository usuarioRepository,
+            NotificacionService notificacionService,
+            RecompensaService recompensaService) {
         this.citaRepository = citaRepository;
         this.mascotaRepository = mascotaRepository;
         this.usuarioRepository = usuarioRepository;
+        this.notificacionService = notificacionService;
+        this.recompensaService = recompensaService;
     }
 
     @Override
+    @Transactional
     public Cita agendarCita(Long mascotaId, Long veterinarioId, LocalDateTime fechaHora, String motivo) {
         if (fechaHora == null) {
             throw new IllegalArgumentException("La fecha y hora de la cita es obligatoria");
@@ -76,7 +87,18 @@ public class CitaServiceImpl implements CitaService {
                 .estado(ESTADO_AGENDADA)
                 .build();
 
-        return citaRepository.save(cita);
+        Cita citaGuardada = citaRepository.save(cita);
+
+        // Enviar recordatorio automatico al propietario de la mascota
+        if (notificacionService != null && mascota.getPropietario() != null) {
+            String mensaje = "Recordatorio de cita veterinaria para " + mascota.getNombre()
+                    + " el " + fechaHora.format(FORMATO_FECHA)
+                    + " con " + veterinario.getNombre()
+                    + " (Motivo: " + cita.getMotivo() + ").";
+            notificacionService.crearRecordatorioSalud(mascota.getPropietario(), mensaje);
+        }
+
+        return citaGuardada;
     }
 
     @Override
@@ -85,6 +107,7 @@ public class CitaServiceImpl implements CitaService {
     }
 
     @Override
+    @Transactional
     public Cita actualizarEstadoCita(Long id, String nuevoEstado) {
         if (nuevoEstado == null || !ESTADOS_VALIDOS.contains(nuevoEstado)) {
             throw new IllegalArgumentException(
@@ -99,7 +122,23 @@ public class CitaServiceImpl implements CitaService {
         }
 
         cita.setEstado(nuevoEstado);
-        return citaRepository.save(cita);
+        Cita actualizada = citaRepository.save(cita);
+
+        // Acreditar puntos de fidelizacion al completar una atencion veterinaria
+        if (ESTADO_COMPLETADA.equals(nuevoEstado)
+                && recompensaService != null
+                && cita.getMascota() != null
+                && cita.getMascota().getPropietario() != null) {
+            String descripcion = "Puntos por atencion veterinaria completada: "
+                    + (cita.getMotivo() != null ? cita.getMotivo() : "Control clinico");
+            recompensaService.acumularPuntosPorServicio(
+                    cita.getMascota().getPropietario(),
+                    RecompensaServiceImpl.PUNTOS_POR_CITA_COMPLETADA,
+                    descripcion
+            );
+        }
+
+        return actualizada;
     }
 
     @Override
@@ -136,5 +175,19 @@ public class CitaServiceImpl implements CitaService {
     @Override
     public List<Cita> listarTodasLasCitas() {
         return citaRepository.findAll();
+    }
+
+    @Override
+    public boolean verificarDisponibilidadVeterinario(Long veterinarioId, LocalDateTime fechaHora) {
+        if (fechaHora == null) {
+            throw new IllegalArgumentException("La fecha y hora es obligatoria para consultar disponibilidad");
+        }
+        Usuario veterinario = usuarioRepository.findById(veterinarioId)
+                .orElseThrow(() -> new IllegalArgumentException("Veterinario no encontrado"));
+        if (veterinario.getRol() != Rol.VETERINARIO) {
+            throw new IllegalArgumentException("El usuario consultado no tiene rol de veterinario");
+        }
+        return !citaRepository.existsByVeterinarioIdAndFechaHoraAndEstadoNot(
+                veterinarioId, fechaHora, ESTADO_CANCELADA);
     }
 }

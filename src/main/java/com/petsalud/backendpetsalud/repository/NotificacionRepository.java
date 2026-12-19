@@ -10,4 +10,5 @@ import java.util.List;
 public interface NotificacionRepository extends JpaRepository<Notificacion, Long> {
     List<Notificacion> findByUsuarioId(Long usuarioId);
     List<Notificacion> findByLeidaFalseAndUsuarioId(Long usuarioId);
+    boolean existsByUsuarioIdAndTipoAndMensaje(Long usuarioId, String tipo, String mensaje);
 }

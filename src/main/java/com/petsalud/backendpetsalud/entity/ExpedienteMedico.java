@@ -32,6 +32,12 @@ public class ExpedienteMedico {
 
     private String tratamiento;
 
+    private String vacunas;
+
+    private String resultadosLaboratorio;
+
+    private LocalDateTime proximaFechaControl;
+
     // Relaciones
     @ManyToOne
     @JoinColumn(name = "mascota_id")

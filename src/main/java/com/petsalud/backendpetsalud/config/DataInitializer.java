@@ -64,19 +64,36 @@ public class DataInitializer {
 
             if (productoRepository.count() == 0) {
                 productoRepository.save(Producto.builder()
-                        .nombre("Alimento Premium Adulto 15kg")
-                        .descripcion("Alimento balanceado para perros adultos")
+                        .nombre("Alimento Royal Canin Adulto 15kg")
+                        .descripcion("Alimento balanceado premium para perros adultos")
                         .precio(new BigDecimal("45990"))
                         .stock(25)
                         .categoria("Alimentos")
+                        .sucursal("Santiago Centro")
+                        .umbralMinimo(5)
+                        .proveedor("Royal Canin Chile")
                         .build());
 
                 productoRepository.save(Producto.builder()
-                        .nombre("Collar Antiparasitario")
-                        .descripcion("Proteccion continua por 8 meses")
+                        .nombre("Collar Antiparasitario Seresto")
+                        .descripcion("Proteccion continua por 8 meses contra pulgas y garrapatas")
                         .precio(new BigDecimal("22990"))
                         .stock(4)
                         .categoria("Accesorios")
+                        .sucursal("Vina del Mar")
+                        .umbralMinimo(5)
+                        .proveedor("Bayer Veterinaria Chile")
+                        .build());
+
+                productoRepository.save(Producto.builder()
+                        .nombre("Bravecto Antiparasitario Masticable")
+                        .descripcion("Comprimido masticable de accion prolongada para caninos")
+                        .precio(new BigDecimal("31990"))
+                        .stock(12)
+                        .categoria("Medicamentos")
+                        .sucursal("Providencia")
+                        .umbralMinimo(6)
+                        .proveedor("MSD Salud Animal")
                         .build());
             }
 

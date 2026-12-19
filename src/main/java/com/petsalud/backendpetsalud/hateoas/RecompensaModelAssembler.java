@@ -38,6 +38,8 @@ public class RecompensaModelAssembler implements RepresentationModelAssembler<Re
             model.add(linkTo(methodOn(UsuarioController.class).obtenerUsuarioPorId(usuarioId)).withRel("usuario"));
             model.add(linkTo(methodOn(RecompensaController.class).listarRecompensasPorUsuario(usuarioId))
                     .withRel("recompensas-usuario"));
+            model.add(linkTo(methodOn(RecompensaController.class).obtenerSaldoPuntos(usuarioId))
+                    .withRel("saldo-usuario"));
             model.add(linkTo(methodOn(VentaController.class).listarVentasPorUsuario(usuarioId))
                     .withRel("ventas-usuario"));
         }

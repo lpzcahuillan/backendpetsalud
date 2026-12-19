@@ -12,5 +12,6 @@ public interface ProductoService {
     void eliminarProducto(Long id);
     List<Producto> listarProductos();
     List<Producto> listarProductosPorCategoria(String categoria);
+    List<Producto> listarProductosPorSucursal(String sucursal);
     List<Producto> listarProductosConStockBajo(Integer cantidad);
 }

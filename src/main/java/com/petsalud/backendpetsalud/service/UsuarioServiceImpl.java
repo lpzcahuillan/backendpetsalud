@@ -13,15 +13,20 @@ import java.util.Optional;
 @Service
 public class UsuarioServiceImpl implements UsuarioService {
 
-    @Autowired
-    private UsuarioRepository usuarioRepository;
+    private final UsuarioRepository usuarioRepository;
+    private final PasswordEncoder passwordEncoder;
 
     @Autowired
-    private PasswordEncoder passwordEncoder;
+    public UsuarioServiceImpl(
+            UsuarioRepository usuarioRepository,
+            PasswordEncoder passwordEncoder) {
+        this.usuarioRepository = usuarioRepository;
+        this.passwordEncoder = passwordEncoder;
+    }
 
     @Override
     public Usuario registrarUsuario(Usuario usuario) {
-        if (usuario.getEmail() == null || usuario.getEmail().isBlank()) {
+        if (usuario == null || usuario.getEmail() == null || usuario.getEmail().isBlank()) {
             throw new IllegalArgumentException("El email es obligatorio");
         }
         if (usuario.getPassword() == null || usuario.getPassword().isBlank()) {
@@ -29,10 +34,12 @@ public class UsuarioServiceImpl implements UsuarioService {
         }
 
         // Verificar si el email ya esta registrado
-        Optional<Usuario> usuarioExistente = usuarioRepository.findByEmail(usuario.getEmail());
+        Optional<Usuario> usuarioExistente = usuarioRepository.findByEmail(usuario.getEmail().trim());
         if (usuarioExistente.isPresent()) {
             throw new IllegalArgumentException("El email ya esta registrado");
         }
+
+        usuario.setEmail(usuario.getEmail().trim());
 
         // Asignar rol CLIENTE por defecto si no se especifica
         if (usuario.getRol() == null) {

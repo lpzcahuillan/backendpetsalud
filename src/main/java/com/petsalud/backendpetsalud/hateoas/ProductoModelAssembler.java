@@ -35,6 +35,11 @@ public class ProductoModelAssembler implements RepresentationModelAssembler<Prod
                     .withRel("categoria"));
         }
 
+        if (producto.getSucursal() != null && !producto.getSucursal().isBlank()) {
+            model.add(linkTo(methodOn(ProductoController.class).listarProductosPorSucursal(producto.getSucursal()))
+                    .withRel("sucursal"));
+        }
+
         model.add(linkTo(methodOn(ProductoController.class).listarProductosConStockBajo(5)).withRel("stock-bajo"));
 
         if (producto.getId() != null) {

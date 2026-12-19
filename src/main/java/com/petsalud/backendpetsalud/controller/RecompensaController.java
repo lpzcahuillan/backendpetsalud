@@ -16,7 +16,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.linkTo;
 import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
@@ -68,7 +70,7 @@ public class RecompensaController {
     @Operation(summary = "Obtener los puntos de recompensa por su ID")
     @ApiResponse(responseCode = "200", description = "Recompensa encontrada")
     @ApiResponse(responseCode = "404", description = "Recompensa no existe", content = @Content)
-    @PreAuthorize("hasAnyRole('CLIENTE', 'EMPLEADO', 'GERENTE', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('EMPLEADO', 'GERENTE', 'ADMIN') or (hasRole('CLIENTE') and @seguridadUsuario.esPropietarioDeRecompensa(authentication, #id))")
     public ResponseEntity<EntityModel<Recompensa>> obtenerRecompensaPorId(@PathVariable Long id) {
         return recompensaService.obtenerRecompensaPorId(id)
                 .map(recompensaModelAssembler::toModel)
@@ -87,6 +89,26 @@ public class RecompensaController {
                 recompensas,
                 linkTo(methodOn(RecompensaController.class).listarRecompensasPorUsuario(usuarioId)).withSelfRel()
         ));
+    }
+
+    @GetMapping("/usuario/{usuarioId}/saldo")
+    @PreAuthorize("hasAnyRole('EMPLEADO', 'GERENTE', 'ADMIN') or (hasRole('CLIENTE') and @seguridadUsuario.esPropioUsuario(authentication, #usuarioId))")
+    public ResponseEntity<Map<String, Object>> obtenerSaldoPuntos(@PathVariable Long usuarioId) {
+        int saldo = recompensaService.obtenerSaldoPuntosPorUsuario(usuarioId);
+        Map<String, Object> respuesta = new LinkedHashMap<>();
+        respuesta.put("usuarioId", usuarioId);
+        respuesta.put("puntosDisponibles", saldo);
+        return ResponseEntity.ok(respuesta);
+    }
+
+    @PostMapping("/usuario/{usuarioId}/canjear")
+    @PreAuthorize("hasAnyRole('EMPLEADO', 'GERENTE', 'ADMIN') or (hasRole('CLIENTE') and @seguridadUsuario.esPropioUsuario(authentication, #usuarioId))")
+    public ResponseEntity<EntityModel<Recompensa>> canjearPuntos(
+            @PathVariable Long usuarioId,
+            @RequestParam Integer puntos,
+            @RequestParam(required = false) String descripcion) {
+        Recompensa canje = recompensaService.canjearPuntos(usuarioId, puntos, descripcion);
+        return ResponseEntity.ok(recompensaModelAssembler.toModel(canje));
     }
 
     @DeleteMapping("/{id}")

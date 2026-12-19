@@ -100,6 +100,17 @@ public class ProductoController {
         ));
     }
 
+    @GetMapping("/sucursal")
+    @PreAuthorize("hasAnyRole('CLIENTE', 'EMPLEADO', 'VETERINARIO', 'GERENTE', 'ADMIN')")
+    public ResponseEntity<CollectionModel<EntityModel<Producto>>> listarProductosPorSucursal(
+            @RequestParam String sucursal) {
+        List<Producto> productos = productoService.listarProductosPorSucursal(sucursal);
+        return ResponseEntity.ok(productoModelAssembler.toCollectionModel(
+                productos,
+                linkTo(methodOn(ProductoController.class).listarProductosPorSucursal(sucursal)).withSelfRel()
+        ));
+    }
+
     @GetMapping("/stock-bajo")
     @Operation(summary = "Listar productos con stock menor a la cantidad indicada")
     @ApiResponse(responseCode = "200", description = "Listado de productos con stock bajo")

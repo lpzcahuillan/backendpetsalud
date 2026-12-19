@@ -32,5 +32,11 @@ public class Producto {
     private Integer stock;
 
     private String categoria;
+
+    private String sucursal;
+
+    private Integer umbralMinimo;
+
+    private String proveedor;
 }
 

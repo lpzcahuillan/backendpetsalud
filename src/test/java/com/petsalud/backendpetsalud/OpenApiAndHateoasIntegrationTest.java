@@ -297,7 +297,7 @@ class OpenApiAndHateoasIntegrationTest {
         mockMvc.perform(get("/api/recompensas")
                         .header("Authorization", "Bearer " + tokenGerente))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$._embedded.recompensaList.length()").value(1))
+                .andExpect(jsonPath("$._embedded.recompensaList.length()").value(2))
                 .andExpect(jsonPath("$._links.self.href", containsString("/api/recompensas")));
     }
 }

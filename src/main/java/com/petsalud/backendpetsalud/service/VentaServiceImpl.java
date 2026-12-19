@@ -27,15 +27,21 @@ public class VentaServiceImpl implements VentaService {
     private final VentaRepository ventaRepository;
     private final UsuarioRepository usuarioRepository;
     private final ProductoRepository productoRepository;
+    private final PedidoProveedorService pedidoProveedorService;
+    private final RecompensaService recompensaService;
 
     @Autowired
     public VentaServiceImpl(
             VentaRepository ventaRepository,
             UsuarioRepository usuarioRepository,
-            ProductoRepository productoRepository) {
+            ProductoRepository productoRepository,
+            PedidoProveedorService pedidoProveedorService,
+            RecompensaService recompensaService) {
         this.ventaRepository = ventaRepository;
         this.usuarioRepository = usuarioRepository;
         this.productoRepository = productoRepository;
+        this.pedidoProveedorService = pedidoProveedorService;
+        this.recompensaService = recompensaService;
     }
 
     @Override
@@ -83,11 +89,14 @@ public class VentaServiceImpl implements VentaService {
             total = total.add(producto.getPrecio().multiply(BigDecimal.valueOf(cantidadSolicitada)));
         }
 
-        // Descontar stock solo una vez validadas todas las lineas de la venta
+        // Descontar stock solo una vez validadas todas las lineas de la venta y verificar reposicion automatica
         for (Map.Entry<Long, Integer> entry : cantidadesPorProducto.entrySet()) {
             Producto producto = productosPorId.get(entry.getKey());
             producto.setStock(producto.getStock() - entry.getValue());
             productoRepository.save(producto);
+            if (pedidoProveedorService != null) {
+                pedidoProveedorService.verificarYGenerarPedidoAutomatico(producto);
+            }
         }
 
         List<Producto> productosVendidos = new ArrayList<>();
@@ -102,7 +111,14 @@ public class VentaServiceImpl implements VentaService {
                 .fecha(LocalDateTime.now())
                 .build();
 
-        return ventaRepository.save(venta);
+        Venta ventaGuardada = ventaRepository.save(venta);
+
+        // Acumular puntos de fidelizacion automaticamente para el cliente comprador
+        if (recompensaService != null && ventaGuardada != null) {
+            recompensaService.acumularPuntosPorCompra(usuario, total, ventaGuardada.getId());
+        }
+
+        return ventaGuardada;
     }
 
     @Override

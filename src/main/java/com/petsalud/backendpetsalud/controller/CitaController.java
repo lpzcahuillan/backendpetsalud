@@ -17,7 +17,9 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.linkTo;
 import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
@@ -135,5 +137,19 @@ public class CitaController {
                 citas,
                 linkTo(methodOn(CitaController.class).listarCitasEntreFechas(inicio, fin)).withSelfRel()
         ));
+    }
+
+    @GetMapping("/disponibilidad")
+    @PreAuthorize("hasAnyRole('CLIENTE', 'EMPLEADO', 'VETERINARIO', 'GERENTE', 'ADMIN')")
+    public ResponseEntity<Map<String, Object>> consultarDisponibilidad(
+            @RequestParam Long veterinarioId,
+            @RequestParam String fechaHora) {
+        LocalDateTime fechaHoraParsed = LocalDateTime.parse(fechaHora);
+        boolean disponible = citaService.verificarDisponibilidadVeterinario(veterinarioId, fechaHoraParsed);
+        Map<String, Object> respuesta = new LinkedHashMap<>();
+        respuesta.put("veterinarioId", veterinarioId);
+        respuesta.put("fechaHora", fechaHoraParsed.toString());
+        respuesta.put("disponible", disponible);
+        return ResponseEntity.ok(respuesta);
     }
 }
