@@ -4,6 +4,7 @@ import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
+import io.jsonwebtoken.io.DecodingException;
 import io.jsonwebtoken.security.Keys;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -38,7 +39,7 @@ public class JwtUtil {
             if (keyBytes.length >= 32) {
                 return Keys.hmacShaKeyFor(keyBytes);
             }
-        } catch (IllegalArgumentException ignored) {
+        } catch (DecodingException | IllegalArgumentException ignored) {
             // Si la clave no esta en Base64 estricto, usar bytes UTF-8 directamente
         }
         return Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
