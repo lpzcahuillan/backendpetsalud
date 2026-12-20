@@ -3,12 +3,16 @@ package com.petsalud.backendpetsalud.security;
 import com.petsalud.backendpetsalud.entity.Cita;
 import com.petsalud.backendpetsalud.entity.ExpedienteMedico;
 import com.petsalud.backendpetsalud.entity.Mascota;
+import com.petsalud.backendpetsalud.entity.Notificacion;
+import com.petsalud.backendpetsalud.entity.Recompensa;
 import com.petsalud.backendpetsalud.entity.Rol;
 import com.petsalud.backendpetsalud.entity.Usuario;
 import com.petsalud.backendpetsalud.entity.Venta;
 import com.petsalud.backendpetsalud.repository.CitaRepository;
 import com.petsalud.backendpetsalud.repository.ExpedienteMedicoRepository;
 import com.petsalud.backendpetsalud.repository.MascotaRepository;
+import com.petsalud.backendpetsalud.repository.NotificacionRepository;
+import com.petsalud.backendpetsalud.repository.RecompensaRepository;
 import com.petsalud.backendpetsalud.repository.VentaRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -40,6 +44,12 @@ class UsuarioSecurityTest {
 
     @Mock
     private VentaRepository ventaRepository;
+
+    @Mock
+    private NotificacionRepository notificacionRepository;
+
+    @Mock
+    private RecompensaRepository recompensaRepository;
 
     @InjectMocks
     private UsuarioSecurity usuarioSecurity;
@@ -170,5 +180,45 @@ class UsuarioSecurityTest {
         assertThat(usuarioSecurity.esPropietarioDeVenta(authPropietario, 404L)).isFalse();
         assertThat(usuarioSecurity.esPropietarioDeVenta(authPropietario, null)).isFalse();
         assertThat(usuarioSecurity.esPropietarioDeVenta(null, 800L)).isFalse();
+    }
+
+    @Test
+    @DisplayName("esPropietarioDeNotificacion permite solo al usuario destinatario y rechaza terceros o nulos")
+    void esPropietarioDeNotificacion() {
+        Notificacion notifPropia = Notificacion.builder().id(900L).usuario(clientePropietario).build();
+        Notificacion notifAjena = Notificacion.builder().id(901L).usuario(otroCliente).build();
+        Notificacion notifSinUsuario = Notificacion.builder().id(902L).build();
+
+        when(notificacionRepository.findById(900L)).thenReturn(Optional.of(notifPropia));
+        when(notificacionRepository.findById(901L)).thenReturn(Optional.of(notifAjena));
+        when(notificacionRepository.findById(902L)).thenReturn(Optional.of(notifSinUsuario));
+        when(notificacionRepository.findById(404L)).thenReturn(Optional.empty());
+
+        assertThat(usuarioSecurity.esPropietarioDeNotificacion(authPropietario, 900L)).isTrue();
+        assertThat(usuarioSecurity.esPropietarioDeNotificacion(authPropietario, 901L)).isFalse();
+        assertThat(usuarioSecurity.esPropietarioDeNotificacion(authPropietario, 902L)).isFalse();
+        assertThat(usuarioSecurity.esPropietarioDeNotificacion(authPropietario, 404L)).isFalse();
+        assertThat(usuarioSecurity.esPropietarioDeNotificacion(authPropietario, null)).isFalse();
+        assertThat(usuarioSecurity.esPropietarioDeNotificacion(null, 900L)).isFalse();
+    }
+
+    @Test
+    @DisplayName("esPropietarioDeRecompensa permite solo al cliente beneficiario y rechaza terceros o nulos")
+    void esPropietarioDeRecompensa() {
+        Recompensa recPropia = Recompensa.builder().id(950L).usuario(clientePropietario).build();
+        Recompensa recAjena = Recompensa.builder().id(951L).usuario(otroCliente).build();
+        Recompensa recSinUsuario = Recompensa.builder().id(952L).build();
+
+        when(recompensaRepository.findById(950L)).thenReturn(Optional.of(recPropia));
+        when(recompensaRepository.findById(951L)).thenReturn(Optional.of(recAjena));
+        when(recompensaRepository.findById(952L)).thenReturn(Optional.of(recSinUsuario));
+        when(recompensaRepository.findById(404L)).thenReturn(Optional.empty());
+
+        assertThat(usuarioSecurity.esPropietarioDeRecompensa(authPropietario, 950L)).isTrue();
+        assertThat(usuarioSecurity.esPropietarioDeRecompensa(authPropietario, 951L)).isFalse();
+        assertThat(usuarioSecurity.esPropietarioDeRecompensa(authPropietario, 952L)).isFalse();
+        assertThat(usuarioSecurity.esPropietarioDeRecompensa(authPropietario, 404L)).isFalse();
+        assertThat(usuarioSecurity.esPropietarioDeRecompensa(authPropietario, null)).isFalse();
+        assertThat(usuarioSecurity.esPropietarioDeRecompensa(null, 950L)).isFalse();
     }
 }
