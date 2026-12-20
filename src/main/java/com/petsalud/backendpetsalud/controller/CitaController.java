@@ -140,6 +140,9 @@ public class CitaController {
     }
 
     @GetMapping("/disponibilidad")
+    @Operation(summary = "Devuelve una lista de las citas disponibles por rango de fechas ISO-8601")
+    @ApiResponse(responseCode = "200", description = "Listado de citas encontrado para el rango de fechas especificado")
+    @ApiResponse(responseCode = "400", description = "Formato o rango de fechas inválido", content = @Content)
     @PreAuthorize("hasAnyRole('CLIENTE', 'EMPLEADO', 'VETERINARIO', 'GERENTE', 'ADMIN')")
     public ResponseEntity<Map<String, Object>> consultarDisponibilidad(
             @RequestParam Long veterinarioId,

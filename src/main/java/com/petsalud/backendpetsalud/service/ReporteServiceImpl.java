@@ -179,8 +179,8 @@ public class ReporteServiceImpl implements ReporteService {
         }
 
         return porCategoria.values().stream()
-                .sorted(Comparator.comparing(TendenciaCategoriaDTO::getIngresosGenerados).reversed()
-                        .thenComparingLong(TendenciaCategoriaDTO::getUnidadesVendidas).reversed())
+                .sorted(Comparator.comparing(TendenciaCategoriaDTO::getIngresosGenerados, Comparator.reverseOrder())
+                        .thenComparing(Comparator.comparingLong(TendenciaCategoriaDTO::getUnidadesVendidas).reversed()))
                 .toList();
     }
 
