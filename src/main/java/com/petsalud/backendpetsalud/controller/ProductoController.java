@@ -101,6 +101,8 @@ public class ProductoController {
     }
 
     @GetMapping("/sucursal")
+    @Operation(summary = "Listar productos filtrados por sucursal")
+    @ApiResponse(responseCode = "200", description = "Listado de productos para la sucursal especificada")
     @PreAuthorize("hasAnyRole('CLIENTE', 'EMPLEADO', 'VETERINARIO', 'GERENTE', 'ADMIN')")
     public ResponseEntity<CollectionModel<EntityModel<Producto>>> listarProductosPorSucursal(
             @RequestParam String sucursal) {

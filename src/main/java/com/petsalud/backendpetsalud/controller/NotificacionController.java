@@ -58,6 +58,12 @@ public class NotificacionController {
     }
 
     @PostMapping("/campana")
+    @Operation(
+            summary = "Enviar una campaña de notificaciones a todos los clientes",
+            description = "Crea y envía una notificación con el tipo y mensaje indicados a cada usuario con rol CLIENTE."
+    )
+    @ApiResponse(responseCode = "200", description = "Campaña enviada a los clientes")
+    @ApiResponse(responseCode = "400", description = "El mensaje de la campaña es obligatorio", content = @Content)
     @PreAuthorize("hasAnyRole('EMPLEADO', 'GERENTE', 'ADMIN')")
     public ResponseEntity<CollectionModel<EntityModel<Notificacion>>> enviarCampanaAClientes(
             @RequestBody Notificacion campana) {
@@ -72,6 +78,12 @@ public class NotificacionController {
     }
 
     @PostMapping("/recordatorios/citas-proximas")
+    @Operation(
+            summary = "Generar recordatorios para citas próximas",
+            description = "Busca las citas agendadas dentro de las próximas horas indicadas y crea un recordatorio para cada propietario."
+    )
+    @ApiResponse(responseCode = "200", description = "Recordatorios generados correctamente")
+    @ApiResponse(responseCode = "400", description = "Las horas de anticipación deben ser mayores a cero", content = @Content)
     @PreAuthorize("hasAnyRole('EMPLEADO', 'VETERINARIO', 'GERENTE', 'ADMIN')")
     public ResponseEntity<CollectionModel<EntityModel<Notificacion>>> generarRecordatoriosCitasProximas(
             @RequestParam(defaultValue = "48") int horasAnticipacion) {

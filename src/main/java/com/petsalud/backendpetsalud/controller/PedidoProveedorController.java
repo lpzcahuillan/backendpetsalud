@@ -1,8 +1,13 @@
 package com.petsalud.backendpetsalud.controller;
 
+import com.petsalud.backendpetsalud.config.ApiSecuredResponses;
 import com.petsalud.backendpetsalud.entity.PedidoProveedor;
 import com.petsalud.backendpetsalud.hateoas.PedidoProveedorModelAssembler;
 import com.petsalud.backendpetsalud.service.PedidoProveedorService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.hateoas.CollectionModel;
 import org.springframework.hateoas.EntityModel;
@@ -20,6 +25,8 @@ import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
  */
 @RestController
 @RequestMapping("/api/pedidos-proveedor")
+@Tag(name = "Pedidos Proveedor", description = "Gestión de pedidos a proveedores - Stock y estado")
+@ApiSecuredResponses
 public class PedidoProveedorController {
 
     private final PedidoProveedorService pedidoProveedorService;
@@ -34,6 +41,8 @@ public class PedidoProveedorController {
     }
 
     @GetMapping
+    @Operation(summary = "Obtener listado de todos los pedidos con los proveedores de productos")
+    @ApiResponse(responseCode = "200", description = "Lista de pedidos encontrada")
     @PreAuthorize("hasAnyRole('EMPLEADO', 'GERENTE', 'ADMIN')")
     public ResponseEntity<CollectionModel<EntityModel<PedidoProveedor>>> listarTodos() {
         List<PedidoProveedor> pedidos = pedidoProveedorService.listarTodos();
@@ -44,6 +53,9 @@ public class PedidoProveedorController {
     }
 
     @GetMapping("/{id}")
+    @Operation(summary = "Obtener el pedido a partir del ID del pedido")
+    @ApiResponse(responseCode = "200", description = "Pedido encontrado")
+    @ApiResponse(responseCode = "404", description = "Pedido no encontrado", content = @Content)
     @PreAuthorize("hasAnyRole('EMPLEADO', 'GERENTE', 'ADMIN')")
     public ResponseEntity<EntityModel<PedidoProveedor>> obtenerPorId(@PathVariable Long id) {
         return pedidoProveedorService.obtenerPorId(id)
@@ -53,6 +65,8 @@ public class PedidoProveedorController {
     }
 
     @GetMapping("/estado/{estado}")
+    @Operation(summary = "Obtener listado de pedidos a partir del estado en el que se encuentran")
+    @ApiResponse(responseCode = "200", description = "Lista de pedidos encontrada")
     @PreAuthorize("hasAnyRole('EMPLEADO', 'GERENTE', 'ADMIN')")
     public ResponseEntity<CollectionModel<EntityModel<PedidoProveedor>>> listarPorEstado(@PathVariable String estado) {
         List<PedidoProveedor> pedidos = pedidoProveedorService.listarPorEstado(estado);
@@ -63,6 +77,7 @@ public class PedidoProveedorController {
     }
 
     @PostMapping("/verificar-stock")
+    @Operation(summary = "Calcula que el stock este en el umbral correcto, si esta por debajo genera una orden - No duplica ordenes")
     @PreAuthorize("hasAnyRole('EMPLEADO', 'GERENTE', 'ADMIN')")
     public ResponseEntity<CollectionModel<EntityModel<PedidoProveedor>>> verificarStockYGenerarPedidos() {
         List<PedidoProveedor> generados = pedidoProveedorService.verificarStockYGenerarPedidos();
@@ -73,6 +88,9 @@ public class PedidoProveedorController {
     }
 
     @PutMapping("/{id}/recibir")
+    @Operation(summary = "Actualiza el estado del pedido al ser recibido")
+    @ApiResponse(responseCode = "200", description = "Pedido recibido")
+    @ApiResponse(responseCode = "409", description = "Pedido no se puede recibir - Estado incompatible", content = @Content)
     @PreAuthorize("hasAnyRole('EMPLEADO', 'GERENTE', 'ADMIN')")
     public ResponseEntity<EntityModel<PedidoProveedor>> recibirPedido(@PathVariable Long id) {
         PedidoProveedor recibido = pedidoProveedorService.recibirPedido(id);
@@ -80,6 +98,9 @@ public class PedidoProveedorController {
     }
 
     @PutMapping("/{id}/estado")
+    @Operation(summary = "Actualiza el estado del pedido")
+    @ApiResponse(responseCode = "200", description = "Pedido actualizado")
+    @ApiResponse(responseCode = "404", description = "Pedido no encontrado", content = @Content)
     @PreAuthorize("hasAnyRole('GERENTE', 'ADMIN')")
     public ResponseEntity<EntityModel<PedidoProveedor>> actualizarEstado(
             @PathVariable Long id,

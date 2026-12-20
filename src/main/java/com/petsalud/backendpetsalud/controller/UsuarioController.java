@@ -52,6 +52,8 @@ public class UsuarioController {
     }
 
     @PostMapping("/staff")
+    @Operation(summary = "Incluye un nuevo colaborador como usuario")
+    @ApiResponse(responseCode = "200", description = "Miembro del staff creado")
     @PreAuthorize("hasAnyRole('GERENTE', 'ADMIN')")
     public ResponseEntity<EntityModel<Usuario>> registrarPersonal(@RequestBody Usuario usuario) {
         Usuario nuevoUsuario = usuarioService.registrarUsuario(usuario);

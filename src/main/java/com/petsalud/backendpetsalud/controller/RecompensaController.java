@@ -92,6 +92,8 @@ public class RecompensaController {
     }
 
     @GetMapping("/usuario/{usuarioId}/saldo")
+    @Operation(summary = "Obtiene el saldo de puntos de recompensa del usuario pasado por ID")
+    @ApiResponse(responseCode = "200", description = "Puntos acumulados del usuario")
     @PreAuthorize("hasAnyRole('EMPLEADO', 'GERENTE', 'ADMIN') or (hasRole('CLIENTE') and @seguridadUsuario.esPropioUsuario(authentication, #usuarioId))")
     public ResponseEntity<Map<String, Object>> obtenerSaldoPuntos(@PathVariable Long usuarioId) {
         int saldo = recompensaService.obtenerSaldoPuntosPorUsuario(usuarioId);
@@ -102,6 +104,9 @@ public class RecompensaController {
     }
 
     @PostMapping("/usuario/{usuarioId}/canjear")
+    @Operation(summary = "Actualiza los puntos de recompensa acumulados por el usuario por su ID")
+    @ApiResponse(responseCode = "200", description = "Puntos de recompensa actualizados")
+    @ApiResponse(responseCode = "400", description = "Usuario no encontrado")
     @PreAuthorize("hasAnyRole('EMPLEADO', 'GERENTE', 'ADMIN') or (hasRole('CLIENTE') and @seguridadUsuario.esPropioUsuario(authentication, #usuarioId))")
     public ResponseEntity<EntityModel<Recompensa>> canjearPuntos(
             @PathVariable Long usuarioId,
